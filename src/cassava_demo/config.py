@@ -73,4 +73,4 @@ DEVICE = os.environ.get("CASSAVA_DEVICE", "cpu").lower()
 
 
 class ArtifactError(RuntimeError):
-    """Raised when a required artifact is missing or invalid."""
+    pass

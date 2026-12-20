@@ -9,7 +9,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from cassava_demo import config  # noqa: E402
+from cassava_demo import config
 
 MODEL_KEYS = [k for k, v in config.MODELS.items() if (config.ARTIFACTS_DIR / v["model_file"]).exists()]
 DEFAULT_TEST_MODEL = "B" if "B" in MODEL_KEYS else (MODEL_KEYS[0] if MODEL_KEYS else config.DEFAULT_MODEL_KEY)

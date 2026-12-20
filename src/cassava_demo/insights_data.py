@@ -77,17 +77,20 @@ _DISTRIBUTION = {
 
 def variant_label(variant: str) -> str:
     for suffix in ("_TTA_CAL", "_TTA", ""):
-        if suffix == "" or variant.endswith(suffix):
+        if variant.endswith(suffix):
             base = variant[: len(variant) - len(suffix)] if suffix else variant
-            if base in BASE_NAMES:
-                return BASE_NAMES[base] + SUFFIX_NAMES[suffix]
+            label = BASE_NAMES.get(base)
+            if label:
+                return label + SUFFIX_NAMES[suffix]
     return variant
 
 
 def _read_csv(name: str) -> pd.DataFrame | None:
     path = config.ARTIFACTS_DIR / name
+    if not path.exists():
+        return None
     try:
-        return pd.read_csv(path) if path.exists() else None
+        return pd.read_csv(path)
     except Exception:
         return None
 
@@ -119,8 +122,8 @@ def comparison(model_key: str | None = None) -> tuple[pd.DataFrame, bool]:
     return df.reset_index(drop=True), from_artifacts
 
 
-def served_summary(model_key: str | None = None) -> dict:
-    df, _ = comparison(model_key)
+def served_summary(model_key: str | None = None, comparison_df: pd.DataFrame | None = None) -> dict:
+    df = comparison_df if comparison_df is not None else comparison(model_key)[0]
     served_variant = config.model_variant(model_key or config.DEFAULT_MODEL_KEY)
     row = df[df["Variant"] == served_variant]
     if row.empty:

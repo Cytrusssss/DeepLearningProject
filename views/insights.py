@@ -26,8 +26,10 @@ tab_over, tab_cmp, tab_rob, tab_cls, tab_conf, tab_data = st.tabs(
     ["Overview", "Model comparison", "Robustness", "Per-class and errors", "Confidence vs accuracy", "Data"]
 )
 
+df, from_artifacts = data.comparison(selected)
+s = data.served_summary(selected, df)
+
 with tab_over:
-    s = data.served_summary(selected)
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Accuracy", f"{s['accuracy']:.1%}", help=content.TIP_ACCURACY)
     c2.metric("Macro-F1", f"{s['macro_f1']:.3f}", help=content.TIP_MACRO_F1)
@@ -37,7 +39,6 @@ with tab_over:
     st.info(content.OVERVIEW_NOTE.format(name=model_name), icon=":material/info:")
 
 with tab_cmp:
-    df, from_artifacts = data.comparison(selected)
     ui.source_caption(from_artifacts)
     st.markdown(content.COMPARE_NOTE)
     chart_df = df.melt(

@@ -14,8 +14,8 @@ os.environ.setdefault("KERAS_BACKEND", "tensorflow")
 if config.DEVICE != "gpu":
     os.environ.setdefault("CUDA_VISIBLE_DEVICES", "-1")
 
-import numpy as np  # noqa: E402
-import keras  # noqa: E402
+import numpy as np
+import keras
 
 
 @dataclass

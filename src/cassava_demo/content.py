@@ -150,21 +150,18 @@ DATA_NOTE = (
 )
 
 ABOUT_TITLE = "About this project"
-ABOUT_BODY = """
-**Task.** Classify a cassava leaf photo into five classes: Bacterial Blight, Brown Streak Disease, Green Mottle,
-Healthy and Mosaic Disease.
-
-**Data.** 21,397 field photos (Kaggle *cassava-leaf-disease-classification*, v2), split 70 / 15 / 15 into
-14,977 / 3,210 / 3,210 images with a fixed seed. Duplicates across splits were removed.
-
-**Models.** The app supports EfficientNet-B0 (model B) and ConvNeXt-Tiny (model D), both fine-tuned in two stages
-at 300×300 pixels with class weights, label smoothing, Mixup/CutMix and early stopping on validation Macro-F1.
-At prediction time the app can average four flipped views (TTA) and apply per-class calibration multipliers fitted on the
-validation set.
-
-**How to read a result.** The percentage is the model's confidence, not a probability that the leaf truly has the
-disease. The model was measured on photos like those in the dataset; other crops, other cameras or heavy edits may behave worse.
-"""
+ABOUT_BODY = (
+    "**Task.** Classify a cassava leaf photo into five classes: Bacterial Blight, Brown Streak Disease, Green Mottle, "
+    "Healthy and Mosaic Disease.\n\n"
+    "**Data.** 21,397 field photos (Kaggle *cassava-leaf-disease-classification*, v2), split 70 / 15 / 15 into "
+    "14,977 / 3,210 / 3,210 images with a fixed seed. Duplicates across splits were removed.\n\n"
+    "**Models.** The app supports EfficientNet-B0 (model B) and ConvNeXt-Tiny (model D), both fine-tuned in two stages "
+    "at 300×300 pixels with class weights, label smoothing, Mixup/CutMix and early stopping on validation Macro-F1. "
+    "At prediction time the app can average four flipped views (TTA) and apply per-class calibration multipliers fitted on the "
+    "validation set.\n\n"
+    "**How to read a result.** The percentage is the model's confidence, not a probability that the leaf truly has the "
+    "disease. The model was measured on photos like those in the dataset; other crops, other cameras or heavy edits may behave worse."
+)
 LIMITATIONS = (
     "- **Only five classes, no reject class.** A photo of something that is not a cassava leaf still gets a disease label.\n"
     "- **Label noise.** Field annotations are imperfect and symptoms co-occur, so some \"errors\" are ambiguous.\n"

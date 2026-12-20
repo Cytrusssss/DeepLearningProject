@@ -107,10 +107,10 @@ with left:
         if not items:
             st.info(content.NO_SAMPLES)
         for row_start in range(0, len(items), 5):
-            cols = st.columns(5)
-            for col, sample in zip(cols, items[row_start : row_start + 5]):
+            row = list(enumerate(items[row_start : row_start + 5], start=row_start + 1))
+            for col, (index, sample) in zip(st.columns(5), row):
                 with col:
-                    st.image(sample.path.read_bytes(), caption=f"Sample {items.index(sample) + 1}")
+                    st.image(sample.path.read_bytes(), caption=f"Sample {index}")
                     st.button("Use", key=f"sample_{sample.folder}_{sample.path.name}", on_click=_use_sample, args=(sample,))
 
     image = S.image

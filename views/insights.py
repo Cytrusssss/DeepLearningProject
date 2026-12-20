@@ -140,10 +140,11 @@ with tab_cls:
     st.dataframe(pairs, hide_index=True, width="stretch")
 
 with tab_conf:
-    table, is_served = data.abstention(selected)
+    table, is_exact, source_key = data.abstention(selected)
     st.markdown(content.CONF_NOTE)
-    if not is_served:
-        st.caption(content.CONF_NOTE_REFERENCE.format(name=model_name))
+    if not is_exact:
+        source_name = config.MODELS.get(source_key, {}).get("display_name", source_key)
+        st.warning(content.CONF_NOTE_REFERENCE.format(name=source_name))
     base = alt.Chart(table).encode(x=alt.X("threshold:Q", title="Confidence threshold"))
     acc = base.mark_line(point=True, color=ui.PRIMARY).encode(
         y=alt.Y(

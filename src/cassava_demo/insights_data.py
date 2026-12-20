@@ -159,15 +159,16 @@ def best_report() -> dict | None:
         return None
 
 
-def abstention(model_key: str | None = None) -> tuple[pd.DataFrame, bool]:
+def abstention(model_key: str | None = None) -> tuple[pd.DataFrame, bool, str]:
     report = best_report()
     report_model = (report or {}).get("model_key")
-    if report and report.get("abstention") and (model_key is None or report_model == model_key):
-        return pd.DataFrame(report["abstention"]), True
     key = (model_key or config.DEFAULT_MODEL_KEY).upper()
+    if report and report.get("abstention") and report_model == key:
+        return pd.DataFrame(report["abstention"]), True, key
     if key in _ABSTENTION:
-        return pd.DataFrame(_ABSTENTION[key]), False
-    return pd.DataFrame(_ABSTENTION["D"]), False
+        return pd.DataFrame(_ABSTENTION[key]), False, key
+    return pd.DataFrame(_ABSTENTION["D"]), False, "D"
+
 
 
 def confusion_pairs() -> tuple[pd.DataFrame, str]:

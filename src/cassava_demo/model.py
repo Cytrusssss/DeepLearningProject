@@ -3,6 +3,8 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import threading
+import urllib.request
 from dataclasses import dataclass
 from functools import lru_cache
 from types import ModuleType
@@ -33,10 +35,34 @@ class Bundle:
     model_version: str
 
 
+_DOWNLOAD_LOCK = threading.Lock()
+
+
 def _require(path):
     if not path.exists():
         raise config.ArtifactError(f"Missing file: {path.name} (expected in {path.parent}).")
     return path
+
+
+def _ensure_model_file(model_cfg: dict):
+    path = config.ARTIFACTS_DIR / model_cfg["model_file"]
+    if path.exists():
+        return path
+    url = model_cfg.get("model_url")
+    if not url:
+        raise config.ArtifactError(f"Missing file: {path.name} (expected in {path.parent}).")
+    with _DOWNLOAD_LOCK:
+        if path.exists():
+            return path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(path.suffix + ".part")
+        try:
+            urllib.request.urlretrieve(url, tmp)
+            tmp.replace(path)
+        except Exception as err:
+            tmp.unlink(missing_ok=True)
+            raise config.ArtifactError(f"Could not download {path.name}: {err}") from err
+        return path
 
 
 def _load_preprocess() -> ModuleType:
@@ -71,13 +97,13 @@ def _load_multipliers(model_key: str) -> np.ndarray:
     return mult
 
 
-@lru_cache(maxsize=None)
-def load_bundle(model_key: str | None = None) -> Bundle:
-    model_cfg = config.get_model_config(model_key)
+@lru_cache(maxsize=1)
+def _load_bundle_cached(key: str) -> Bundle:
+    model_cfg = config.get_model_config(key)
     folders = _load_class_folders()
     multipliers = _load_multipliers(model_cfg["key"])
     preprocess = _load_preprocess()
-    model_path = _require(config.ARTIFACTS_DIR / model_cfg["model_file"])
+    model_path = _ensure_model_file(model_cfg)
 
     try:
         model = keras.models.load_model(model_path, compile=False)
@@ -117,9 +143,13 @@ def load_bundle(model_key: str | None = None) -> Bundle:
     )
 
 
+def load_bundle(model_key: str | None = None) -> Bundle:
+    return _load_bundle_cached(config.get_model_config(model_key)["key"])
+
+
 def available_model_keys() -> list[str]:
     keys = []
     for key, cfg in config.MODELS.items():
-        if (config.ARTIFACTS_DIR / cfg["model_file"]).exists():
+        if (config.ARTIFACTS_DIR / cfg["model_file"]).exists() or cfg.get("model_url"):
             keys.append(key)
     return keys

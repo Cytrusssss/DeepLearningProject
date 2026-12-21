@@ -12,6 +12,7 @@ MODELS = {
     "B": {
         "key": "B",
         "model_file": "cassava_model_B.keras",
+        "model_url": "https://huggingface.co/1loral1/casava-leaf-disease/resolve/main/cassava_model_B.keras?download=true",
         "backbone_layer": "efficientnetb0",
         "head_layer": "classifier_head",
         "model_version": "B_TTA_CAL_seed0",
@@ -21,6 +22,7 @@ MODELS = {
     "D": {
         "key": "D",
         "model_file": "cassava_model_D_convnext.keras",
+        "model_url": "https://huggingface.co/1loral1/casava-leaf-disease/resolve/main/cassava_model_D_convnext.keras?download=true",
         "backbone_layer": "convnext_tiny",
         "head_layer": "classifier_head",
         "model_version": "D_TTA_CAL_seed0",
